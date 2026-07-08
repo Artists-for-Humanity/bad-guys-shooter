@@ -46,7 +46,7 @@
         /* Spaceship Styling */
         #spaceship {
             /* Set your ship size (adjust as needed) */
-            width: 73px; 
+            width: 70px; 
             height: 85px;
             
             /* Loads your spaceship image */
@@ -78,3 +78,12 @@
             user-select:none;
             pointer-events:none
 }
+        #bossenemy1 {
+            width: 320px;
+            height: 320px;
+            background-image: url('/PNGS/purpleboss.gif');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            position: absolute; 
+        }
