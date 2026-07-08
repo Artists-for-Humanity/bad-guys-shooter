@@ -87,3 +87,15 @@
             background-position: center;
             position: absolute; 
         }
+
+        #money {
+            width: 60px;
+            height: 65px;
+            background-image: url('/PNGS/diamond.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            position: relative;
+
+            transform: translate(10px, 10px);
+        }

@@ -1,4 +1,4 @@
-        document.addEventListener("DOMContentLoaded", () => {
+   document.addEventListener("DOMContentLoaded", () => {
             // Get DOM Elements
             const spaceship = document.getElementById('spaceship');
             const grid = document.getElementById('grid');
@@ -7,19 +7,31 @@
             const gridWidth = 900;
             const shipWidth = 70; // Matches your CSS setup
 
-            // Boss Enemy Setup & Custom Boundary Math
-            const enemyWidth = 320;        // Matches boss CSS container width
-            const visualEnemyWidth = 230;  // Real visual width of the off-center boss graphics
-            let enemySpeed = 2;            // Speed per frame (positive = right, negative = left)
+            // ==========================================
+            // EXACT HITBOX SPECIFICATIONS & OFFSET MATH
+            // ==========================================
+            const bossHitboxLeftOffset = 20;  // 20px offset from the left edge of 320x320px box
+            const bossHitboxTopOffset = 50;   // 50px offset from the top edge of 320x320px box
+            const bossHitboxWidth = 195;      // Width of the actual hitbox
+            const bossHitboxHeight = 190;     // Height of the actual hitbox
 
-            // Centering calculation using the visual offset (230px instead of 320px)
-            let enemyX = (gridWidth / 2) - (visualEnemyWidth / 2); 
+            const visualEnemyWidth = bossHitboxLeftOffset + bossHitboxWidth; // Total width to right visual edge (215px)
+            const visualEnemyCenter = bossHitboxLeftOffset + (bossHitboxWidth / 2); // Exact horizontal center of the graphic (117.5px)
+
+            let enemySpeed = 6; // Speed per frame (positive = right, negative = left)
+
+            // Centering calculation using the visual offset to center the graphics instead of container
+            let enemyX = (gridWidth / 2) - visualEnemyCenter; 
             let enemyY = 20; // Near top of the play screen
 
             // Initial Position for the Boss
             if (enemy) {
                 enemy.style.left = enemyX + 'px';
                 enemy.style.top = enemyY + 'px';
+                
+                // CRITICAL: Set transform origin dynamically to the visual center of the boss graphics
+                // This prevents the boss from "teleporting" or shifting coordinates when flipped!
+                enemy.style.transformOrigin = `${visualEnemyCenter}px center`;
             }
             
             // Starting Ship Position (Centered horizontally, sitting near the bottom)
@@ -96,15 +108,78 @@
                 });
             }
 
+            // Bulletproof utility to read gamepad button presses across multiple browsers
+            function isButtonPressed(btn) {
+                if (!btn) return false;
+                if (typeof btn === 'object') {
+                    return btn.pressed;
+                }
+                return btn === 1.0;
+            }
+
+            // Safe utility to fetch gamepads without raising Permissions-Policy iframe exceptions
+            function getActiveGamepad() {
+                try {
+                    const getGamepadsFn = navigator.getGamepads || navigator.webkitGetGamepads;
+                    if (!getGamepadsFn) return null;
+                    
+                    // Bind to navigator object context to avoid "Illegal Invocation" errors
+                    const gamepads = getGamepadsFn.call(navigator);
+                    if (!gamepads) return null;
+
+                    for (let i = 0; i < gamepads.length; i++) {
+                        if (gamepads[i] && gamepads[i].connected) {
+                            return gamepads[i];
+                        }
+                    }
+                } catch (e) {
+                    // Fail silently if browser security permissions block gamepad detection inside iframe sandbox
+                }
+                return null;
+            }
+
             // The Game Loop
             function gameLoop() {
-                // --- PLAYER SHIP MOVEMENT ---
+                // Determine base movement speed and direction
+                let moveAmount = 0;
                 if (keysPressed.ArrowLeft || keysPressed.a) {
-                    shipX -= 3.5;
+                    moveAmount -= 3.5;
                 }
                 if (keysPressed.ArrowRight || keysPressed.d) {
-                    shipX += 3.5;
+                    moveAmount += 3.5;
                 }
+
+                let fire = keysPressed[' '];
+
+                // --- CONTROLLER (GAMEPAD) INPUT POLLING ---
+                const gamepad = getActiveGamepad();
+
+                if (gamepad) {
+                    // Left stick horizontal axis (Axis 0) with a 0.2 deadzone to prevent drift
+                    const axisX = gamepad.axes && gamepad.axes[0];
+                    const deadzone = 0.2;
+                    
+                    if (axisX !== undefined && Math.abs(axisX) > deadzone) {
+                        // ADVANCED ANALOG MOVEMENT: Tilt analog stick slightly to glide slowly, 
+                        // push fully to move at the maximum speed threshold (3.5px per frame).
+                        moveAmount = axisX * 3.5;
+                    }
+
+                    if (gamepad.buttons) {
+                        // Support D-Pad Left (Button 14) and D-Pad Right (Button 15) digital overrides
+                        if (isButtonPressed(gamepad.buttons[14])) moveAmount = -3.5;
+                        if (isButtonPressed(gamepad.buttons[15])) moveAmount = 3.5;
+
+                        // Fire buttons: A/Cross (0), RT/Right Trigger (7), RB/Right Bumper (5), or X/Square (2)
+                        if (isButtonPressed(gamepad.buttons[7]) ||
+                            isButtonPressed(gamepad.buttons[5])) {
+                            fire = true;
+                        }
+                    }
+                }
+
+                // --- PLAYER SHIP MOVEMENT EXECUTION ---
+                shipX += moveAmount;
 
                 // Player Ship Boundary Checks
                 if (shipX < 0) {
@@ -119,16 +194,21 @@
                 if (enemy) {
                     enemyX += enemySpeed;
 
-                    // Bound checks taking the off-center visual artwork (230px) into account
+                    // Bound checks taking the off-center visual artwork (215px right edge) into account
                     if (enemyX + visualEnemyWidth > gridWidth) {
                         enemyX = gridWidth - visualEnemyWidth;
                         enemySpeed = -enemySpeed; // Patrolling: Reverse to move left
-                        
-                        // NOTE: If you want the boss to strictly STOP at the border, use this line instead:
-                        // enemySpeed = 0;
-                    } else if (enemyX < 0) {
-                        enemyX = 0;
+                    } else if (enemyX + bossHitboxLeftOffset < 0) {
+                        // Keeps the visual left edge from clipping off the left wall
+                        enemyX = -bossHitboxLeftOffset;
                         enemySpeed = -enemySpeed; // Patrolling: Reverse to move right
+                    }
+
+                    // --- FLIP THE BOSS TO FACE MOVEMENT DIRECTION ---
+                    if (enemySpeed > 0) {
+                        enemy.style.transform = 'scaleX(1)';  // Normal facing (Right)
+                    } else if (enemySpeed < 0) {
+                        enemy.style.transform = 'scaleX(-1)'; // Flipped facing (Left)
                     }
 
                     // Render updated boss coordinates
@@ -136,17 +216,44 @@
                 }
 
                 // --- WEAPONS FIRE CHECK ---
-                if (keysPressed[' ']) {
+                if (fire) {
                     fireBullet();
                 }
 
-                // --- BULLET UPDATES & CLEANUP ---
+                // --- BULLET UPDATES, COLLISION DETECTION & CLEANUP ---
                 for (let i = bullets.length - 1; i >= 0; i--) {
                     const bullet = bullets[i];
                     
                     // Move laser upward
                     bullet.y -= bulletSpeed;
                     bullet.element.style.top = bullet.y + 'px';
+
+                    // COLLISION DETECTION: Check if bullet hit the Boss
+                    if (enemy) {
+                        const bulletWidth = 10;
+                        const bulletHeight = 60;
+                        
+                        // Map absolute screen positions to the precise boss hitbox dimensions
+                        const bossLeft = enemyX + bossHitboxLeftOffset;
+                        const bossRight = bossLeft + bossHitboxWidth;
+                        const bossTop = enemyY + bossHitboxTopOffset;
+                        const bossBottom = bossTop + bossHitboxHeight;
+
+                        // Check Axis-Aligned Bounding Box (AABB) Overlap between bullet and hitbox
+                        if (
+                            bullet.x + bulletWidth >= bossLeft &&
+                            bullet.x <= bossRight &&
+                            bullet.y <= bossBottom &&
+                            bullet.y + bulletHeight >= bossTop
+                        ) {
+                            // Hit registered! Remove the bullet from DOM
+                            bullet.element.remove();
+                            // Splice from active bullets tracking array
+                            bullets.splice(i, 1);
+                            // Skip subsequent bounds check for this destroyed bullet
+                            continue;
+                        }
+                    }
 
                     // If laser leaves the play area
                     if (bullet.y < -60) {
