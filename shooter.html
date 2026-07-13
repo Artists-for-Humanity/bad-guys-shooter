@@ -4,29 +4,50 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Space Shooter Bad Guys</title>
+
     <link rel="icon" href="/PNGS/icon.gif">
     <link rel="stylesheet" href="shooter.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"> 
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 </head>
-<body>
+<body> <!--Preloaded Sprites-->
     <script src="shooter.js"></script>
-    <div id="preloadimg">
+    <div id="preloading">
         <link rel="preload" as="image" href="/BGS/SPACE.png">
         <link rel="preload" as="image" href="/PNGS/LaserBullet1.png">
         <link rel="preload" as="image" href="/PNGS/spaceshipshooter.png">
-        <link rel="preload" as="image" href="/PNGS/purpleboss.gif">
-        <link rel="preload" as="image" href="/PNGS/diamond.png">
+        <link rel="preload" as="image" href="/animatedSprites//purpleJohn.gif">
+        <link rel="preload" as="image" href="/PNGS/emerald.png">
+        <link rel="preload" as="image" href="/PNGS/scoreStar.png">
     </div>
+    <!--game direc-->
+
+    <link rel="stylesheet" href="shooter.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    
     <div id="hud">
         Move: <span>A / D</span> or <span>← / →</span> &nbsp;|&nbsp; Fire: <span>SPACEBAR</span>
     </div>
 
+    <!--Game stuff inside gride type sh-->
+
     <div class="grid-container" id="grid">
         <div id="spaceship"></div>
         <div id="bossenemy1"></div>
-        <div id="money"></div>
     </div>
+
+    <!--outside grid kinda thing-->
+    <div id="moneyCount">
+        <div id="emerald"></div>
+        <div id="moneyScore">0</div>
+    </div>
+
+    <section id="scoreBoard">
+        <div id="scoreStar"></div>
+        <div id="scoreNumber">0  </div>
+    </section>
 </body>
 </html>

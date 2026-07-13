@@ -43,7 +43,7 @@ pointer-events:none
     background-position: left;
     background-repeat: no-repeat;
     position: relative;
-    transform: translate(-400px, 50px);
+    transform: translate(-360px, 30px);
 }
 
 #scoreBoard {
@@ -73,12 +73,13 @@ pointer-events:none
     background-image: url('/BGS/SPACE.png');
     background-position: center;
     position: relative;
+
 }
 
 #bossenemy1 {
     width: 320px;
     height: 320px;
-    background-image: url('/PNGS/purpleboss.gif');
+    background-image: url('/animatedSprites/purpleboss.gif');
     background-repeat: no-repeat;
     background-size: contain;
     background-position: center;
