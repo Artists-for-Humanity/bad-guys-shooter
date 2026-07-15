@@ -13,9 +13,13 @@ body {
 
 }
 
-#platform-grid-container {
+#platformgridcontainer {
     width: 900px;
     height: 600px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    position: absolute;
     background-image: url('/BGS/POHS.png');
 }
 
@@ -23,5 +27,8 @@ body {
     height: 95px;
     width: 95px;
     background-image: url('/PNGS/2dcharstill.png');
-    position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    position: absolute;
 }
